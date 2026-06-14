@@ -1,0 +1,129 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Page</title>
+    <link rel="stylesheet" href="register.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="register-box">
+
+            <h2>Register</h2>
+
+            <form id="registerForm">
+
+                <input
+                    type="text"
+                    id="fullname"
+                    placeholder="Full Name"
+                    required
+                >
+
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Email"
+                    required
+                >
+
+                <input
+                    type="tel"
+                    id="phone"
+                    placeholder="Phone Number"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Password"
+                    required
+                >
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    placeholder="Confirm Password"
+                    required
+                >
+
+                <button type="submit">
+                    Register
+                </button>
+
+            </form>
+
+            <p>
+                Already have an account?
+                <a href="login.html">Login here</a>
+            </p>
+
+        </div>
+    </div>
+
+<script>
+    function saveUserLocally(user) {
+        const users = JSON.parse(localStorage.getItem("users") || "[]");
+        const existing = users.find(u => u.email === user.email);
+
+        if (!existing) {
+            users.push(user);
+            localStorage.setItem("users", JSON.stringify(users));
+        }
+    }
+
+    document.getElementById("registerForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+
+        const fullname = document.getElementById("fullname").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const confirmPassword = document.getElementById("confirmPassword").value.trim();
+
+        if (!fullname || !email || !password || !confirmPassword) {
+            alert("Please fill in all fields.");
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            alert("Passwords do not match");
+            return;
+        }
+
+        const user = { fullname, email, password };
+
+        try {
+            const response = await fetch("http://localhost:5000/register", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(user)
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                saveUserLocally(user);
+                alert(data.message || "Registration successful.");
+                window.location.href = "login.html";
+                return;
+            }
+
+            alert(data.message || "Registration failed.");
+        } catch (error) {
+            saveUserLocally(user);
+            console.error(error);
+            alert("Server unavailable. Your account was saved locally and you can login offline.");
+            window.location.href = "login.html";
+        }
+    });
+</script>
+
+</body>
+</html>
+```

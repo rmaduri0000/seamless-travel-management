@@ -1,0 +1,269 @@
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Booking</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    font-family:Arial,sans-serif;
+    min-height:100vh;
+    margin:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)), url("images/hero.jpg") center/cover no-repeat;
+}
+
+.booking-box{
+    width:550px;
+    background:rgba(255,255,255,0.95);
+    padding:30px;
+    border-radius:15px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.25);
+    backdrop-filter:blur(8px);
+}
+
+.booking-box h2{
+    text-align:center;
+    margin-bottom:25px;
+    color:#0f172a;
+}
+
+label{
+    font-weight:bold;
+    display:block;
+    margin-top:15px;
+}
+
+input,select{
+    width:100%;
+    padding:12px;
+    margin-top:5px;
+}
+
+.readonly{
+    background:#f1f5f9;
+}
+
+button{
+    width:100%;
+    margin-top:25px;
+    padding:14px;
+    border:none;
+    background:#f97316;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    border-radius:8px;
+}
+
+button:hover{
+    background:#ea580c;
+}
+
+.total{
+    margin-top:20px;
+    font-size:22px;
+    font-weight:bold;
+    color:green;
+    text-align:center;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="booking-box">
+
+<h2>Confirm Your Trip</h2>
+
+<form id="bookingForm">
+
+<label>Full Name</label>
+<input type="text" id="fullname" required>
+
+<label>Destination</label>
+<input type="text" id="destination" class="readonly" readonly>
+
+<label>Package Price</label>
+<input type="text" id="amount" class="readonly" readonly>
+
+<label>Check-In Date</label>
+<input type="date" id="checkin" required>
+
+<label>Check-Out Date</label>
+<input type="date" id="checkout" readonly>
+
+<label>Adults</label>
+<select id="adults">
+    <option value="1">1</option>
+    <option value="2">2</option>
+    <option value="3">3</option>
+    <option value="4">4</option>
+</select>
+
+<label>Children</label>
+<select id="children">
+    <option value="0">0</option>
+    <option value="1">1</option>
+    <option value="2">2</option>
+</select>
+
+<div class="total" id="totalAmount">
+Total: ₹0
+</div>
+
+<button type="submit">
+Confirm Booking
+</button>
+
+</form>
+
+</div>
+
+<script>
+
+const params =
+new URLSearchParams(window.location.search);
+
+const destination =
+params.get("destination") || "";
+
+const price =
+parseInt(params.get("price")) || 0;
+
+const days =
+parseInt(params.get("days"));
+
+const params = new URLSearchParams(window.location.search);
+
+const destination =
+params.get("destination") || "Select Package";
+
+const price =
+Number(params.get("price")) || 0;
+
+const days =
+Number(params.get("days")) || 1;
+
+document.getElementById("destination").value =
+destination;
+
+document.getElementById("amount").value =
+"₹" + price.toLocaleString();
+
+const checkinInput =
+document.getElementById("checkin");
+
+const today = new Date()
+    .toISOString()
+    .split("T")[0];
+
+checkinInput.min = today;
+
+document.getElementById("checkin")
+.addEventListener("change", function(){
+
+    const startDate =
+    new Date(this.value);
+
+    const checkout =
+    new Date(startDate);
+
+    checkout.setDate(
+        checkout.getDate() + (days - 1)
+    );
+
+    document.getElementById("checkout").value =
+    checkout.toISOString().split("T")[0];
+
+});
+
+function calculateTotal(){
+
+    const adults =
+    parseInt(document.getElementById("adults").value);
+
+    const children =
+    parseInt(document.getElementById("children").value);
+
+    const total =
+    (adults * price) +
+    (children * (price * 0.5));
+
+    document.getElementById("totalAmount")
+    .innerHTML =
+    "Total: ₹" + total.toLocaleString();
+
+}
+
+document.getElementById("adults")
+.addEventListener("change",calculateTotal);
+
+document.getElementById("children")
+.addEventListener("change",calculateTotal);
+
+calculateTotal();
+
+document.getElementById("bookingForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const fullname = document.getElementById("fullname").value.trim();
+    const checkin = document.getElementById("checkin").value;
+    const checkout = document.getElementById("checkout").value;
+    const adults = document.getElementById("adults").value;
+    const children = document.getElementById("children").value;
+    const totalValue = (parseInt(adults) * price) + (parseInt(children) * (price * 0.5));
+    const total = totalValue.toLocaleString();
+
+    if (!fullname) {
+        alert("Please enter your name.");
+        return;
+    }
+
+    if (!checkin) {
+        alert("Please choose a check-in date.");
+        return;
+    }
+
+    if (!checkout) {
+        alert("Please select a valid check-in date.");
+        return;
+    }
+
+    const totalValue = (parseInt(adults) * price) + (parseInt(children) * (price * 0.5));
+
+    localStorage.setItem(
+        "bookingData",
+        JSON.stringify({
+            fullname,
+            destination,
+            price,
+            checkin,
+            checkout,
+            adults,
+            children,
+            total: totalValue
+        })
+    );
+
+    window.location.href = "confirmation.html";
+});
+
+</script>
+
+</body>
+</html>
+
